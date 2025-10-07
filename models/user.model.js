@@ -7,7 +7,7 @@ const userSchema = new mongoose.Schema({
     },
     email: {
         type: String,
-        required: true,
+        //required: true,
         unique: true
     },
     phone: {
@@ -22,7 +22,11 @@ const userSchema = new mongoose.Schema({
         type: String,
         enum: ["user", "driver", "admin"],
         default: "user"
-    }
+    },
+    isSubscribedToDeals: {
+    type: Boolean,
+    default: false // Default to false for all new users
+  }
 }, { timestamps: true });
 
 export default mongoose.model("User", userSchema);
