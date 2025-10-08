@@ -19,7 +19,7 @@ connectDB();
 
 // default route
 app.get("/", (req, res) => {
-  res.send("Welcome to OYO API");
+  res.send("Welcome to PIE HOTEL!");
 })
 
 app.listen(process.env.PORT, () => {
