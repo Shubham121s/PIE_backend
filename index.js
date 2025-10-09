@@ -5,6 +5,7 @@ import express from "express";
 import connectDB from "./config/db.js";
 import routes from "./routes/index.js";
 import errorMiddleware from "./middlewares/error.middleware.js";
+import uploadRoutes from './routes/uploadRoutes.js'; 
 
 
 dotenv.config();
@@ -14,6 +15,8 @@ app.use(cors({ origin: "http://localhost:5173" ,credentials: true}));
 app.use(express.json());
 app.use("/api", routes);
 app.use(errorMiddleware);
+
+app.use('/api/upload', uploadRoutes);
 
 connectDB();
 

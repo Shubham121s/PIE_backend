@@ -4,6 +4,8 @@ import reviewRoutes from "./reviewRoutes.js";
 import adminRoutes from "./admin.routes.js";
 import leadRoutes from './leadRoutes.js';
 import consultationRoutes from './consultationRoutes.js';
+import hotelRoutes from './hotelRoutes.js';
+import couponRoutes from './couponRoutes.js';
 
 
 
@@ -15,6 +17,8 @@ router.use("/reviews", reviewRoutes);
 router.use("/admin", adminRoutes);
 router.use("/leads", leadRoutes);
 router.use('/consultations', consultationRoutes);
+router.use('/hotels', hotelRoutes);
+ router.use('/coupons', couponRoutes);
 
 
 export default router;
