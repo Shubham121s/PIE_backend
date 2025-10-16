@@ -6,7 +6,7 @@ import leadRoutes from './leadRoutes.js';
 import consultationRoutes from './consultationRoutes.js';
 import hotelRoutes from './hotelRoutes.js';
 import couponRoutes from './couponRoutes.js';
-
+import registrationRoutes from './registrationRoutes.js';
 
 
 const router = express.Router();
@@ -18,7 +18,8 @@ router.use("/admin", adminRoutes);
 router.use("/leads", leadRoutes);
 router.use('/consultations', consultationRoutes);
 router.use('/hotels', hotelRoutes);
- router.use('/coupons', couponRoutes);
+router.use('/coupons', couponRoutes);
+router.use('/registrations', registrationRoutes);
 
 
 export default router;
