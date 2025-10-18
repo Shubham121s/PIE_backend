@@ -7,6 +7,7 @@ import consultationRoutes from './consultationRoutes.js';
 import hotelRoutes from './hotelRoutes.js';
 import couponRoutes from './couponRoutes.js';
 import registrationRoutes from './registrationRoutes.js';
+import hotelSearchHistoryRoutes from "./hotelSearchHistoryRoutes.js";
 
 
 const router = express.Router();
@@ -20,6 +21,7 @@ router.use('/consultations', consultationRoutes);
 router.use('/hotels', hotelRoutes);
 router.use('/coupons', couponRoutes);
 router.use('/registrations', registrationRoutes);
+router.use("/search-history", hotelSearchHistoryRoutes);
 
 
 export default router;
