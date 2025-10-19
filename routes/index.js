@@ -8,6 +8,8 @@ import hotelRoutes from './hotelRoutes.js';
 import couponRoutes from './couponRoutes.js';
 import registrationRoutes from './registrationRoutes.js';
 import hotelSearchHistoryRoutes from "./hotelSearchHistoryRoutes.js";
+import photographerRoutes from './photographerRoutes.js';
+import cityRoutes from './cityRoutes.js';
 
 
 const router = express.Router();
@@ -22,6 +24,8 @@ router.use('/hotels', hotelRoutes);
 router.use('/coupons', couponRoutes);
 router.use('/registrations', registrationRoutes);
 router.use("/search-history", hotelSearchHistoryRoutes);
+router.use('/photographer-applications', photographerRoutes);
+router.use('/cities', cityRoutes);
 
 
 export default router;
