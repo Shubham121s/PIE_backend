@@ -41,6 +41,24 @@ export const loginAdmin = async (req, res, next) => {
     next(err);
   }
 };
+// --- ADD THIS NEW FUNCTION ---
+// @desc    Get admin profile
+// @route   GET /api/admin/profile
+// @access  Private (Admin)
+export const getAdminProfile = async (req, res, next) => {
+  try {
+    // req.admin.id comes from your adminAuth middleware
+    const admin = await Admin.findById(req.admin.id).select("-password");
+
+    if (!admin) {
+      return res.status(404).json({ message: "Admin not found" });
+    }
+    
+    res.status(200).json(admin);
+  } catch (err) {
+    next(err);
+  }
+};
 
 //Admin Logout
 export const logoutAdmin = async (req, res, next) => {

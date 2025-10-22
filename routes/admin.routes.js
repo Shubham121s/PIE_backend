@@ -4,7 +4,8 @@ import {
   loginAdmin,
   logoutAdmin,
   getAllReviews,
-  getAllUsers
+  getAllUsers,
+  getAdminProfile
 } from "../controllers/admin.controller.js";
 import { adminAuth } from "../middlewares/adminAuth.js";
 
@@ -18,6 +19,7 @@ router.post("/login", loginAdmin);
 router.post("/logout", logoutAdmin); 
 router.get("/users", adminAuth, getAllUsers);
 router.get("/reviews", adminAuth, getAllReviews);
+router.get("/profile", adminAuth, getAdminProfile);
 
 
 

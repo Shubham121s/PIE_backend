@@ -10,6 +10,7 @@ import registrationRoutes from './registrationRoutes.js';
 import hotelSearchHistoryRoutes from "./hotelSearchHistoryRoutes.js";
 import photographerRoutes from './photographerRoutes.js';
 import cityRoutes from './cityRoutes.js';
+import bookingRoutes from './bookingRoutes.js';
 
 
 const router = express.Router();
@@ -26,6 +27,7 @@ router.use('/registrations', registrationRoutes);
 router.use("/search-history", hotelSearchHistoryRoutes);
 router.use('/photographer-applications', photographerRoutes);
 router.use('/cities', cityRoutes);
+router.use('/bookings', bookingRoutes);
 
 
 export default router;
