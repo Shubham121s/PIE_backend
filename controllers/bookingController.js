@@ -1,42 +1,24 @@
 import Booking from '../models/Booking.js';
 import Hotel from '../models/Hotel.js';
+import User from '../models/user.model.js'; // 1. Make sure User model is imported
 
 // @desc    Create a new booking (for Users)
 // @route   POST /api/bookings
-// @access  User (or Guest)
+// @access  Private
 export const createBooking = async (req, res, next) => {
   try {
-    const {
-      hotelId,
-      checkIn,
-      checkOut,
-      numberOfNights,
-      guests,
-      rooms,
-      pets,
-      guestName,
-      guestEmail,
-      guestPhone,
-      totalAmount
-    } = req.body;
+    const { hotelId, checkIn, checkOut, numberOfNights, guests, rooms, pets, guestName, guestEmail, guestPhone, totalAmount } = req.body;
     
-    // ✅ Fix: Support both id and _id from req.user
-    const userId = req.user ? (req.user.id || req.user._id) : null;
+    // req.user.id comes from your authMiddleware
+    const userId = req.user.id || req.user._id;
 
     const newBooking = await Booking.create({
       user: userId,
       hotel: hotelId,
-      checkIn,
-      checkOut,
-      numberOfNights,
-      guests,
-      rooms,
-      pets,
-      guestName,
-      guestEmail,
-      guestPhone,
+      checkIn, checkOut, numberOfNights, guests, rooms, pets,
+      guestName, guestEmail, guestPhone,
       totalAmount,
-      status: 'Pending' // default status
+      status: 'Pending' // Use the default 'Pending' status
     });
 
     res.status(201).json(newBooking);
@@ -50,8 +32,7 @@ export const createBooking = async (req, res, next) => {
 // @access  Private (User)
 export const getMyBookings = async (req, res, next) => {
   try {
-    // ✅ Use the same id fallback logic
-    const userId = req.user ? (req.user.id || req.user._id) : null;
+    const userId = req.user.id || req.user._id;
 
     const bookings = await Booking.find({ user: userId })
       .populate('hotel', 'name mainImage location')
@@ -80,14 +61,31 @@ export const getAllBookings = async (req, res, next) => {
   }
 };
 
-// @desc    Admin creates a new booking
+// @desc    Get single booking by ID (Admin)
+// @route   GET /api/bookings/admin/:id
+// @access  Private (Admin)
+export const getBookingById = async (req, res, next) => {
+  try {
+    const booking = await Booking.findById(req.params.id)
+      .populate('hotel', 'name')
+      .populate('user', 'name email');
+      
+    if (!booking) {
+      return res.status(404).json({ message: 'Booking not found' });
+    }
+    res.status(200).json(booking);
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Admin creates a new booking (and new user if needed)
 // @route   POST /api/bookings/admin/create
 // @access  Private (Admin)
 export const adminCreateBooking = async (req, res, next) => {
   try {
     const {
       hotel,
-      user,
       guestName,
       guestEmail,
       guestPhone,
@@ -101,18 +99,39 @@ export const adminCreateBooking = async (req, res, next) => {
       status
     } = req.body;
 
-    if (!hotel || !guestName || !checkIn || !checkOut || !totalAmount) {
+    // 1. Validation
+    if (!hotel || !guestName || !guestPhone || !checkIn || !checkOut || !totalAmount) {
       return res.status(400).json({
-        message: 'Missing required fields: hotel, guestName, checkIn, checkOut, totalAmount'
+        message: 'Missing required fields: hotel, guestName, guestPhone, checkIn, checkOut, totalAmount'
       });
     }
 
+    // ✅ 2. Normalize phone number
+    let formattedPhone = guestPhone;
+    if (!formattedPhone.startsWith("+91")) {
+      formattedPhone = `+91${formattedPhone}`;
+    }
+
+    // 3. Find or Create User
+    let userToLink = await User.findOne({ phone: formattedPhone });
+
+    if (!userToLink) {
+      // If user doesn't exist, create a new one
+      userToLink = await User.create({
+        name: guestName,
+        email: guestEmail || '', // Email optional
+        phone: formattedPhone,
+        createdByAdmin: true // optional field (add in schema if you want)
+      });
+    }
+
+    // 4. Create Booking
     const newBooking = await Booking.create({
       hotel,
-      user,
+      user: userToLink._id,
       guestName,
       guestEmail,
-      guestPhone,
+      guestPhone: formattedPhone, // store normalized phone
       checkIn,
       checkOut,
       numberOfNights,
@@ -120,14 +139,21 @@ export const adminCreateBooking = async (req, res, next) => {
       rooms,
       pets,
       totalAmount,
-      status
+      status: status || 'Pending'
     });
 
-    res.status(201).json(newBooking);
+    // 5. Return populated booking
+    const populatedBooking = await Booking.findById(newBooking._id)
+      .populate('user', 'name email phone')
+      .populate('hotel', 'name');
+
+    res.status(201).json(populatedBooking);
+
   } catch (error) {
     next(error);
   }
 };
+
 
 // @desc    Admin updates any part of a booking
 // @route   PUT /api/bookings/admin/:id
@@ -135,7 +161,7 @@ export const adminCreateBooking = async (req, res, next) => {
 export const adminUpdateBooking = async (req, res, next) => {
   try {
     const booking = await Booking.findByIdAndUpdate(
-      req.params.id,
+      req.params.id, 
       { $set: req.body },
       { new: true }
     );
@@ -143,7 +169,6 @@ export const adminUpdateBooking = async (req, res, next) => {
     if (!booking) {
       return res.status(404).json({ message: 'Booking not found' });
     }
-
     res.status(200).json(booking);
   } catch (error) {
     next(error);
@@ -160,26 +185,6 @@ export const deleteBooking = async (req, res, next) => {
       return res.status(404).json({ message: 'Booking not found' });
     }
     res.status(200).json({ message: 'Booking deleted successfully' });
-  } catch (error) {
-    next(error);
-  }
-};
-
-
-
-// @desc    Get single booking by ID (Admin)
-// @route   GET /api/bookings/admin/:id
-// @access  Private (Admin)
-export const getBookingById = async (req, res, next) => {
-  try {
-    const booking = await Booking.findById(req.params.id)
-      .populate('hotel', 'name')
-      .populate('user', 'name email');
-      
-    if (!booking) {
-      return res.status(404).json({ message: 'Booking not found' });
-    }
-    res.status(200).json(booking);
   } catch (error) {
     next(error);
   }

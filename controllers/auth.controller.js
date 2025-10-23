@@ -4,6 +4,7 @@ import { generateOtp } from "../utils/generateOtp.js";
 import { generateToken } from "../utils/jwt.js";
 import { sendSMS } from "../utils/twilio.js";
 import axios from 'axios';
+import Booking from "../models/Booking.js";
 
 // REGISTER USER
 export const register = async (req, res, next) => {
@@ -100,6 +101,42 @@ export const sendOtp = async (req, res, next) => {
 // ===================================================================
 // ✅ VERIFY OTP (LOGIN / SIGNUP) - No changes needed here
 // ===================================================================
+// export const verifyOtp = async (req, res, next) => {
+//   try {
+//     let { name, phone, otp } = req.body;
+
+//     if (!phone.startsWith("+")) {
+//       phone = `+91${phone}`;
+//     }
+
+//     const record = await Otp.findOne({ phone }).sort({ createdAt: -1 });
+
+//     if (!record || record.otp !== otp) {
+//       return res.status(400).json({ message: "Invalid OTP" });
+//     }
+//     if (record.expiresAt < new Date()) {
+//       return res.status(400).json({ message: "OTP expired" });
+//     }
+
+//     let user = await User.findOne({ phone });
+//     if (!user) {
+//       if (!name) return res.status(400).json({ message: "Name is required for new users" });
+//       user = await User.create({ name, phone });
+//     }
+
+//     await Otp.deleteMany({ phone });
+
+//     const token = generateToken({ id: user._id });
+
+//     res.json({
+//       message: "Login successful",
+//       token,
+//       user: { id: user._id, name: user.name, email: user.email || "", phone: user.phone },
+//     });
+//   } catch (error) {
+//     next(error);
+//   }
+// };
 export const verifyOtp = async (req, res, next) => {
   try {
     let { name, phone, otp } = req.body;
@@ -117,12 +154,42 @@ export const verifyOtp = async (req, res, next) => {
       return res.status(400).json({ message: "OTP expired" });
     }
 
+    // =============================
+    // 🔹 STEP 1: Check if user exists
+    // =============================
     let user = await User.findOne({ phone });
+
+    // =============================
+    // 🔹 STEP 2: If not found, create a new user
+    // =============================
     if (!user) {
       if (!name) return res.status(400).json({ message: "Name is required for new users" });
       user = await User.create({ name, phone });
     }
 
+    // =============================
+    // 🔹 STEP 3: Sync bookings if admin had already created a user with same phone
+    // =============================
+    // Find any "duplicate" user (like admin-created entry) with same phone but different _id
+    const duplicateUser = await User.findOne({
+      phone,
+      _id: { $ne: user._id }
+    });
+
+    if (duplicateUser) {
+      // Import Booking model at top of this file
+      // import Booking from "../models/Booking.js";
+
+      // Transfer all bookings of old user to the real (logged-in) user
+      await Booking.updateMany({ user: duplicateUser._id }, { user: user._id });
+
+      // (Optional) Delete duplicate admin-created user to clean up DB
+      // await User.findByIdAndDelete(duplicateUser._id);
+    }
+
+    // =============================
+    // 🔹 STEP 4: Cleanup OTP and generate JWT
+    // =============================
     await Otp.deleteMany({ phone });
 
     const token = generateToken({ id: user._id });
@@ -136,6 +203,7 @@ export const verifyOtp = async (req, res, next) => {
     next(error);
   }
 };
+
 
 //Logout
 export const logout = async (req, res, next) => {
