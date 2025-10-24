@@ -1,5 +1,5 @@
 import BlogPost from '../models/BlogPost.js';
-import slugify from 'slugify'; 
+// import slugify from 'slugify'; // No longer needed
 
 // Helper function to calculate read time
 const calculateReadTime = (sections) => {
@@ -25,6 +25,7 @@ const calculateReadTime = (sections) => {
 export const getAllPublishedPosts = async (req, res, next) => {
   try {
     const posts = await BlogPost.find({ isPublished: true })
+      // .populate('author', 'name') // <-- REMOVED THIS LINE
       .sort({ publishedDate: -1 });
     res.status(200).json(posts);
   } catch (error) {
@@ -37,7 +38,8 @@ export const getAllPublishedPosts = async (req, res, next) => {
 // @access  Public
 export const getPostBySlug = async (req, res, next) => {
   try {
-    const post = await BlogPost.findOne({ slug: req.params.slug, isPublished: true });
+    const post = await BlogPost.findOne({ slug: req.params.slug, isPublished: true })
+      // .populate('author', 'name'); // <-- REMOVED THIS LINE
       
     if (!post) {
       return res.status(404).json({ message: 'Blog post not found' });
@@ -59,7 +61,9 @@ export const getPostBySlug = async (req, res, next) => {
 // @access  Private/Admin
 export const getAllPostsAdmin = async (req, res, next) => {
   try {
-    const posts = await BlogPost.find().sort({ createdAt: -1 });
+    const posts = await BlogPost.find()
+      // .populate('author', 'name') // <-- REMOVED THIS LINE (This caused the crash)
+      .sort({ createdAt: -1 });
     res.status(200).json(posts);
   } catch (error) {
     next(error);
@@ -84,36 +88,41 @@ export const getPostByIdAdmin = async (req, res, next) => {
 // @access  Private/Admin
 export const createPost = async (req, res, next) => {
   try {
-    // Note: 'sections' will come as a JSON string from form-data
-    const { title, sections, ...otherData } = req.body;
+    const { title, slug, sections, ...otherData } = req.body;
     
-    if (!title) {
-      return res.status(400).json({ message: 'Title is required' });
+    if (!title || !slug) {
+      return res.status(401).json({ message: 'Title and Slug are required' });
     }
 
+    const existingPost = await BlogPost.findOne({ slug });
+    if (existingPost) {
+      return res.status(409).json({ message: 'A post with this slug already exists.' });
+    }
+    
     const parsedSections = JSON.parse(sections || '[]');
-
-    // --- Auto-generated fields ---
-    const slug = slugify(title, { lower: true, strict: true });
     const readTime = calculateReadTime(parsedSections);
-    // ---
+    
+    // Handle banner image
+    let bannerImage;
+    if (req.file) {
+      bannerImage = req.file.path; // Use file path if uploaded
+    } else if (otherData.bannerImage) {
+      bannerImage = otherData.bannerImage; // Use URL if provided
+    }
 
     const newPost = await BlogPost.create({
       ...otherData,
       title,
-      slug,
+      slug, 
       sections: parsedSections,
       readTime,
-      authorName: req.admin.name, // Get admin name from auth middleware
-      author: req.admin.id, // Get admin ID from auth middleware
-      bannerImage: req.file ? req.file.path : undefined
+      // author: req.admin.id, // <-- REMOVED: This field is not in your schema
+      authorName: req.body.authorName || req.admin.name, // Use name from form, or admin name as fallback
+      bannerImage: bannerImage
     });
 
     res.status(201).json(newPost);
   } catch (error) {
-    if (error.code === 11000) {
-      return res.status(409).json({ message: 'A post with this title or slug already exists.' });
-    }
     next(error);
   }
 };
@@ -123,20 +132,25 @@ export const createPost = async (req, res, next) => {
 // @access  Private/Admin
 export const updatePost = async (req, res, next) => {
   try {
-    const { title, sections, ...otherData } = req.body;
+    const { title, slug, sections, ...otherData } = req.body;
     const updateData = { ...otherData };
 
-    if (title) {
-      updateData.slug = slugify(title, { lower: true, strict: true });
-    }
+    if (title) updateData.title = title;
+    if (slug) updateData.slug = slug; 
+
     if (sections) {
       const parsedSections = JSON.parse(sections);
       updateData.sections = parsedSections;
       updateData.readTime = calculateReadTime(parsedSections);
     }
+    
+    // Handle banner image update
     if (req.file) {
-      updateData.bannerImage = req.file.path;
+      updateData.bannerImage = req.file.path; // New file upload
+    } else if (otherData.bannerImage) {
+      updateData.bannerImage = otherData.bannerImage; // New URL was provided
     }
+    // If otherData.bannerImage is not provided, the existing one remains untouched
 
     const updatedPost = await BlogPost.findByIdAndUpdate(
       req.params.id,

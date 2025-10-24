@@ -10,7 +10,7 @@ import {
 } from '../controllers/blogController.js';
 import { adminAuth } from '../middlewares/adminAuth.js';
 import multer from 'multer';
-import { storage } from '../config/cloudinary.js'; // Your Cloudinary storage config
+import { storage } from '../config/cloudinary.js'; 
 
 const router = express.Router();
 // Configure multer to use Cloudinary storage
