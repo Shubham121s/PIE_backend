@@ -15,6 +15,8 @@ import contactRoutes from './contactRoutes.js';
 import blogRoutes from './blogRoutes.js';
 import jobRoutes from './job.routes.js';
 import jobApplicationRoutes from './jobApplicationRoutes.js';
+import partnerLeadRoutes from './partnerLeadRoutes.js';
+import locationRoutes from './locationRoutes.js';
 
 
 const router = express.Router();
@@ -36,6 +38,8 @@ router.use('/contact', contactRoutes);
 router.use('/blog', blogRoutes);
 router.use('/jobs', jobRoutes);
 router.use('/job-applications', jobApplicationRoutes);
+router.use('/partner-leads', partnerLeadRoutes);
+router.use('/locations', locationRoutes);
 
 
 export default router;
