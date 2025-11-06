@@ -21,6 +21,8 @@ export const createPartnerLead = async (req, res, next) => {
       return res.status(400).json({ message: 'First Name, Email, and Phone are required.' });
     }
     
+    // Create the lead *only* with user-submittable fields.
+    // 'remark' and 'status' are ignored and will use the model's default.
     const newLead = await PartnerLead.create({
       salutation, 
       firstName, 
@@ -50,20 +52,30 @@ export const getAllPartnerLeads = async (req, res, next) => {
   }
 };
 
-// @desc    Update a lead's status (Admin)
+// @desc    Update a lead (status, remark, etc.) (Admin)
 // @route   PUT /api/partner-leads/:id
 // @access  Private/Admin
-export const updateLeadStatus = async (req, res, next) => {
+export const adminUpdateLead = async (req, res, next) => {
   try {
-    const { status } = req.body;
-    if (!status || !['New', 'Contacted', 'Closed'].includes(status)) {
-      return res.status(400).json({ message: 'Invalid status.' });
+    // Admin can update any field, including status and remark
+    const { status, remark, ...otherData } = req.body;
+
+    const updateFields = { ...otherData };
+
+    if (status && ['New', 'Contacted', 'Closed'].includes(status)) {
+      updateFields.status = status;
+    }
+    
+    // Allow admin to add or update a remark
+    // If remark is an empty string, it will be saved as empty
+    if (remark !== undefined) {
+      updateFields.remark = remark;
     }
 
     const lead = await PartnerLead.findByIdAndUpdate(
       req.params.id,
-      { status },
-      { new: true }
+      { $set: updateFields }, // Use $set to only update provided fields
+      { new: true, runValidators: true }
     );
 
     if (!lead) {

@@ -3,7 +3,7 @@ import {
   createPartnerLead, 
   getAllPartnerLeads, 
   deletePartnerLead,
-  updateLeadStatus 
+  adminUpdateLead 
 } from '../controllers/partnerLeadController.js';
 import { adminAuth } from '../middlewares/adminAuth.js';
 
@@ -15,6 +15,6 @@ router.post('/', createPartnerLead);
 // Admin routes
 router.get('/', adminAuth, getAllPartnerLeads);
 router.delete('/:id', adminAuth, deletePartnerLead);
-router.put('/:id', adminAuth, updateLeadStatus); 
+router.put('/:id', adminAuth, adminUpdateLead); 
 
 export default router;

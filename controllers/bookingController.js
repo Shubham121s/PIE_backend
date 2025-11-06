@@ -1,6 +1,6 @@
 import Booking from '../models/Booking.js';
 import Hotel from '../models/Hotel.js';
-import User from '../models/user.model.js'; // 1. Make sure User model is imported
+import User from '../models/user.model.js'; 
 
 // @desc    Create a new booking (for Users)
 // @route   POST /api/bookings

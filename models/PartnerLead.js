@@ -30,6 +30,10 @@ const partnerLeadSchema = new mongoose.Schema({
     type: String, 
     default: 'Connecting Page'
   },
+  remark:{
+    type: String
+
+  },
   status: { 
     type: String, 
     enum: ['New', 'Contacted', 'Closed'], 
