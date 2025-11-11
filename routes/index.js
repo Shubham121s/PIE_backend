@@ -17,7 +17,8 @@ import jobRoutes from './job.routes.js';
 import jobApplicationRoutes from './jobApplicationRoutes.js';
 import partnerLeadRoutes from './partnerLeadRoutes.js';
 import locationRoutes from './locationRoutes.js';
-
+import featuredLocationRoutes from './featuredLocationRoutes.js';
+import collectionRoutes from './collectionRoutes.js';
 
 const router = express.Router();
 router.use(express.json());
@@ -40,6 +41,8 @@ router.use('/jobs', jobRoutes);
 router.use('/job-applications', jobApplicationRoutes);
 router.use('/partner-leads', partnerLeadRoutes);
 router.use('/locations', locationRoutes);
+router.use('/featured-locations', featuredLocationRoutes);
+router.use('/collections', collectionRoutes);
 
 
 export default router;
