@@ -1,11 +1,11 @@
 import FeaturedLocation from '../models/FeaturedLocation.js';
 
 // --- PUBLIC ---
-// Yeh function aapka React Header call karega
+
 export const getPublicFeaturedLocations = async (req, res, next) => {
   try {
     const locations = await FeaturedLocation.find({ isPublished: true })
-                                            .sort({ order: 1 }); // Order ke hisaab se sort karein
+                                            .sort({ order: 1 }); 
     res.status(200).json(locations);
   } catch (error) {
     next(error);
@@ -13,7 +13,7 @@ export const getPublicFeaturedLocations = async (req, res, next) => {
 };
 
 // --- ADMIN ---
-// Admin ke liye saare locations laane ke liye (published/unpublished)
+
 export const getAllFeaturedLocationsAdmin = async (req, res, next) => {
   try {
     const locations = await FeaturedLocation.find().sort({ order: 1 });
