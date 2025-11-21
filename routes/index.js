@@ -19,6 +19,7 @@ import partnerLeadRoutes from './partnerLeadRoutes.js';
 import locationRoutes from './locationRoutes.js';
 import featuredLocationRoutes from './featuredLocationRoutes.js';
 import collectionRoutes from './collectionRoutes.js';
+import categoryRoutes from './categoryRoutes.js';
 
 const router = express.Router();
 router.use(express.json());
@@ -43,6 +44,7 @@ router.use('/partner-leads', partnerLeadRoutes);
 router.use('/locations', locationRoutes);
 router.use('/featured-locations', featuredLocationRoutes);
 router.use('/collections', collectionRoutes);
+router.use('/categories', categoryRoutes);
 
 
 export default router;
