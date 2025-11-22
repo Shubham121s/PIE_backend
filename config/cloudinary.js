@@ -57,7 +57,7 @@ const storage = new CloudinaryStorage({
       folder: 'PIE_UPLOADS',
       allowed_formats: ['jpeg', 'png', 'jpg', 'pdf', 'doc', 'docx'],
 
-      // ⚡ This is the key line:
+      //  This is the key line:
       // If it's not an image, store it as a "raw" file
       resource_type: isImage ? 'image' : 'raw',
     };
