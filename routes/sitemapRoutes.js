@@ -7,3 +7,5 @@ const router = express.Router();
 router.get('/sitemap.xml', generateSitemap);
 
 export default router;
+
+

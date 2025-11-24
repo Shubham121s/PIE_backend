@@ -108,20 +108,20 @@
 
 
 import Hotel from '../models/Hotel.js';
-import City from '../models/City.js'; // 1. City Model Import Karein
+import City from '../models/City.js'; 
 
 export const generateSitemap = async (req, res) => {
     try {
         const baseUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
 
         // --- FETCH DATA ---
-        // 1. Saare Published Hotels fetch karein
+       
         const hotels = await Hotel.find({ isPublished: true }).select('_id name city state location updatedAt');
 
-        // 2. Saari Active Cities fetch karein (Aapke 1729 cities)
+        
         const allCitiesDoc = await City.find({ isActive: true }).select('name');
 
-        // --- COLLECT UNIQUE CITIES ---
+        
         const citySet = new Set();
         const stateSet = new Set();
 
@@ -159,7 +159,7 @@ export const generateSitemap = async (req, res) => {
   </url>`;
         });
 
-        // 2. City Pages (1500+ city which will be included as All Cities are fetched from City model) 
+        // 2. City Pages  
 
 
 
